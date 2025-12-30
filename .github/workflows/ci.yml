@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Create .env file
+        run: |
+          echo "FE_URL=${{ secrets.FE_URL }}" >> .env
+        shell: bash
+        
+      - name: Build Docker image
+        run: docker build -t monitoreo-e2e-test .
+
+      - name: Run tests
+        run: docker run --env-file .env monitoreo-e2e-test
